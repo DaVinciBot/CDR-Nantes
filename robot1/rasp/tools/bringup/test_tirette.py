@@ -3,20 +3,15 @@
 
 import time
 
-from robot1.rasp.app import PIN_TIRETTE
-from robot1.rasp.comm import get_button
-from robot1.rasp.comm.context import HARDWARE_MODE, get_mode
+from gpiozero import Button
+
+# Même broche que PIN_TIRETTE dans robot1/rasp/app.py.
+PIN_TIRETTE = 19
 
 
 def main() -> None:
     """Affiche les changements d'état de la tirette physique."""
-    mode = get_mode()
-    if mode != HARDWARE_MODE:
-        raise RuntimeError(
-            "Ce test exige ROBOT_MODE=hardware pour lire la vraie tirette."
-        )
-
-    tirette = get_button(PIN_TIRETTE, pull_up=True)
+    tirette = Button(PIN_TIRETTE, pull_up=True)
     try:
         etat_precedent = tirette.is_pressed
         print(f"Test tirette sur GPIO BCM {PIN_TIRETTE}")
