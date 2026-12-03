@@ -7,7 +7,7 @@ import tkinter as tk
 from collections import deque
 from collections.abc import Callable, Mapping
 from datetime import datetime
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 
 SnapshotProvider = Callable[[], Mapping[str, object] | None]
@@ -58,8 +58,8 @@ class RobotDashboard:
         logging.getLogger().addHandler(self._log_handler)
 
         self._build_widgets()
-        self.root.protocol("WM_DELETE_WINDOW", self.close)
-        self.root.bind("<Escape>", lambda _event: self.close())
+        self.root.protocol("WM_DELETE_WINDOW", self.request_close)
+        self.root.bind("<Escape>", lambda _event: self.request_close())
         self.root.bind("<F11>", self._toggle_fullscreen)
         self._refresh()
 
@@ -211,9 +211,7 @@ class RobotDashboard:
             data_panel,
             textvariable=self._team_var,
             style="Detail.TLabel",
-        ).grid(
-            row=1, column=0, sticky="w", pady=2
-        )
+        ).grid(row=1, column=0, sticky="w", pady=2)
         self._change_team_button = tk.Button(
             data_panel,
             text="Changer d'équipe",
@@ -228,16 +226,12 @@ class RobotDashboard:
             font=("TkDefaultFont", 10, "bold"),
             state="disabled",
         )
-        self._change_team_button.grid(
-            row=1, column=1, sticky="ew", padx=(8, 0), pady=4
-        )
+        self._change_team_button.grid(row=1, column=1, sticky="ew", padx=(8, 0), pady=4)
         ttk.Label(
             data_panel,
             textvariable=self._mode_var,
             style="Detail.TLabel",
-        ).grid(
-            row=2, column=0, columnspan=2, sticky="w", pady=2
-        )
+        ).grid(row=2, column=0, columnspan=2, sticky="w", pady=2)
         self._confirm_team_button = tk.Button(
             data_panel,
             text="Confirmer l'équipe",
@@ -269,16 +263,12 @@ class RobotDashboard:
             data_panel,
             textvariable=self._elapsed_var,
             style="Detail.TLabel",
-        ).grid(
-            row=8, column=0, sticky="w", padx=(0, 4), pady=(10, 0)
-        )
+        ).grid(row=8, column=0, sticky="w", padx=(0, 4), pady=(10, 0))
         ttk.Label(
             data_panel,
             textvariable=self._remaining_var,
             style="Detail.TLabel",
-        ).grid(
-            row=8, column=1, sticky="w", padx=(4, 0), pady=(10, 0)
-        )
+        ).grid(row=8, column=1, sticky="w", padx=(4, 0), pady=(10, 0))
 
         logs_panel = ttk.Frame(
             self.root,
@@ -292,9 +282,21 @@ class RobotDashboard:
             logs_panel,
             text="JOURNAL SYSTÈME",
             style="PanelTitle.TLabel",
-        ).grid(
-            row=0, column=0, sticky="w", pady=(0, 5)
+        ).grid(row=0, column=0, sticky="w", pady=(0, 5))
+        self._quit_button = tk.Button(
+            logs_panel,
+            text="QUITTER",
+            command=self.request_close,
+            bg="#743d42",
+            fg="#ffffff",
+            activebackground="#985158",
+            activeforeground="#ffffff",
+            relief="flat",
+            padx=24,
+            pady=12,
+            font=("TkDefaultFont", 12, "bold"),
         )
+        self._quit_button.grid(row=0, column=1, sticky="e", padx=(12, 0), pady=(0, 5))
         self._logs = tk.Text(
             logs_panel,
             height=7,
@@ -349,9 +351,7 @@ class RobotDashboard:
         with self._lock:
             if not self._team_ready or self._team_confirmed:
                 return
-            self._selected_team = (
-                "YELLOW" if self._selected_team == "BLUE" else "BLUE"
-            )
+            self._selected_team = "YELLOW" if self._selected_team == "BLUE" else "BLUE"
 
     def confirm_team(self) -> None:
         """Fige l'équipe sélectionnée et autorise l'initialisation du robot."""
@@ -396,8 +396,11 @@ class RobotDashboard:
 
         self._status_var.set(status)
         self._status_label.configure(
-            bg="#6b3434" if "Erreur" in status else
-            "#66521f" if "attente" in status.lower() else "#255c48"
+            bg="#6b3434"
+            if "Erreur" in status
+            else "#66521f"
+            if "attente" in status.lower()
+            else "#255c48"
         )
         with self._lock:
             selected_team = self._selected_team
@@ -407,27 +410,12 @@ class RobotDashboard:
             f"Équipe : {selected_team if team_ready else 'Lecture du switch…'}"
         )
         self._change_team_button.configure(
-            text=(
-                f"Changer pour "
-                f"{'JAUNE' if selected_team == 'BLUE' else 'BLEU'}"
-            ),
-            state=(
-                "normal"
-                if team_ready and not team_confirmed
-                else "disabled"
-            ),
+            text=(f"Changer pour {'JAUNE' if selected_team == 'BLUE' else 'BLEU'}"),
+            state=("normal" if team_ready and not team_confirmed else "disabled"),
         )
         self._confirm_team_button.configure(
-            text=(
-                "Équipe confirmée"
-                if team_confirmed
-                else "Confirmer l'équipe"
-            ),
-            state=(
-                "normal"
-                if team_ready and not team_confirmed
-                else "disabled"
-            ),
+            text=("Équipe confirmée" if team_confirmed else "Confirmer l'équipe"),
+            state=("normal" if team_ready and not team_confirmed else "disabled"),
         )
         self._elapsed_var.set(f"Écoulé   {self._format_time(elapsed)}")
         self._remaining_var.set(f"Restant   {self._format_time(remaining)}")
@@ -474,11 +462,7 @@ class RobotDashboard:
         }
 
         for component, variable in self._health_vars.items():
-            result = (
-                health.get(component)
-                if isinstance(health, Mapping)
-                else None
-            )
+            result = health.get(component) if isinstance(health, Mapping) else None
             if isinstance(result, Mapping):
                 state = str(result.get("state", "unknown"))
                 detail = str(result.get("detail", "non vérifié"))
@@ -510,18 +494,14 @@ class RobotDashboard:
         right = left + draw_width
         bottom = top + draw_height
 
-        canvas.create_rectangle(
-            left, top, right, bottom, outline="#73a88a", width=2
-        )
+        canvas.create_rectangle(left, top, right, bottom, outline="#73a88a", width=2)
         for x_mm in (750, 1500, 2250):
             x_pos = left + x_mm * scale
             canvas.create_line(x_pos, top, x_pos, bottom, fill="#294237")
         for y_mm in (500, 1000, 1500):
             y_pos = bottom - y_mm * scale
             canvas.create_line(left, y_pos, right, y_pos, fill="#294237")
-        canvas.create_text(
-            left, bottom + 12, text="0,0", fill="#91a4b2", anchor="w"
-        )
+        canvas.create_text(left, bottom + 12, text="0,0", fill="#91a4b2", anchor="w")
         canvas.create_text(
             right, bottom + 12, text="3000,2000", fill="#91a4b2", anchor="e"
         )
@@ -551,8 +531,10 @@ class RobotDashboard:
             (theta - 2.45, radius),
         ):
             points.extend(
-                (center_x + math.cos(angle) * distance,
-                 center_y - math.sin(angle) * distance)
+                (
+                    center_x + math.cos(angle) * distance,
+                    center_y - math.sin(angle) * distance,
+                )
             )
         team = str(snapshot.get("team", "")).upper()
         color = "#ffd166" if team == "YELLOW" else "#55b8ff"
@@ -586,6 +568,16 @@ class RobotDashboard:
     def _toggle_fullscreen(self, _event: tk.Event) -> None:
         fullscreen = self.root.attributes("-fullscreen") in (True, 1, "1")
         self.root.attributes("-fullscreen", not fullscreen)
+
+    def request_close(self) -> None:
+        """Demande confirmation avant de fermer l'interface et le robot."""
+        confirmed = messagebox.askyesno(
+            "Quitter la supervision",
+            "Quitter l'interface et demander l'arrêt du robot ?",
+            parent=self.root,
+        )
+        if confirmed:
+            self.close()
 
     def close(self) -> None:
         """Détache le collecteur de journaux et ferme la fenêtre."""

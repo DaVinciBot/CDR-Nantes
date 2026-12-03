@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from robot1.rasp.telemetry.dashboard import (
     RobotDashboard,
     _DashboardLogHandler,
+    messagebox,
 )
 
 
@@ -176,6 +177,22 @@ def test_team_selection_wait_can_be_cancelled():
     stop_event.set()
 
     assert dashboard.wait_for_team_confirmation(stop_event) is None
+
+
+def test_touch_exit_closes_only_after_confirmation(monkeypatch):
+    dashboard = RobotDashboard.__new__(RobotDashboard)
+    dashboard.root = object()
+    closed = []
+    dashboard.close = lambda: closed.append(True)
+    monkeypatch.setattr(messagebox, "askyesno", lambda *args, **kwargs: False)
+
+    dashboard.request_close()
+
+    assert closed == []
+    monkeypatch.setattr(messagebox, "askyesno", lambda *args, **kwargs: True)
+    dashboard.request_close()
+
+    assert closed == [True]
 
 
 def test_dashboard_log_handler_keeps_only_recent_records():

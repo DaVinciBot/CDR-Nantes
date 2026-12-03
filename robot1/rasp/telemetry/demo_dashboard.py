@@ -3,7 +3,7 @@
 import math
 import time
 
-from robot1.rasp.telemetry.dashboard import RobotDashboard
+from .dashboard import RobotDashboard
 
 
 def main() -> None:

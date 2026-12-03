@@ -117,10 +117,18 @@ créer l'environnement avec `py -3.14 -m venv .venv`, puis utiliser
 interpréteur Python pour toutes les commandes.
 
 La fenêtre démarre en plein écran. `F11` bascule le plein écran et `Échap` ferme
-l'interface et demande l'arrêt du robot. Les journaux du processus sont affichés
-à partir du niveau INFO. La pose est lue depuis un instantané thread-safe fourni
-par `Robot.dashboard_snapshot()` ; les coordonnées sont en millimètres et le cap
-est affiché en degrés.
+l'interface et demande l'arrêt du robot. Le bouton tactile `QUITTER` est
+disponible au-dessus des journaux et demande confirmation avant l'arrêt. Les
+journaux du processus sont affichés à partir du niveau INFO. La pose est lue
+depuis un instantané thread-safe fourni par `Robot.dashboard_snapshot()` ; les
+coordonnées sont en millimètres et le cap est affiché en degrés.
+
+Pour afficher une trajectoire synthétique sans initialiser le robot, depuis
+`robot1/rasp/` :
+
+```bash
+python -m telemetry.demo_dashboard
+```
 
 Avant l'initialisation du robot, l'équipe lue sur le switch physique est proposée
 par défaut. Les boutons tactiles `Changer pour ...` et `Confirmer l'équipe`
